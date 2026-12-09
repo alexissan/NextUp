@@ -5,6 +5,7 @@ import NextUpCore
 struct NextUpApp: App {
     @StateObject private var store: CalendarStore
     private let banner: BannerController
+    @AppStorage(MeetingSelection.menuBarTitleStorageKey) private var showsTitle = true
 
     init() {
         let args = CommandLine.arguments
@@ -25,10 +26,10 @@ struct NextUpApp: App {
         MenuBarExtra {
             PopoverView(store: store)
         } label: {
-            let text = store.access == .granted ? MeetingSelection.menuBarLabel(store.meetings, now: store.now) : ""
+            let text = store.access == .granted ? MeetingSelection.menuBarLabel(store.meetings, now: store.now, showsTitle: showsTitle) : ""
             HStack(spacing: 4) {
                 Image(systemName: "calendar")
-                if !text.isEmpty { Text(text) }
+                if !text.isEmpty { Text(text).monospacedDigit() }
             }
         }
         .menuBarExtraStyle(.window)

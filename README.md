@@ -14,14 +14,14 @@
 </p>
 
 <p align="center">
-  <img src="docs/menubar.png" alt="Menu bar label reading: Design review · in 30 min">
+  <img src="docs/menubar.png" alt="Menu bar label reading: Design review · in 30m">
 </p>
 
 <p align="center"><sub>Screenshots use made-up demo meetings.</sub></p>
 
 ## Highlights
 
-- **A countdown in the menu bar.** `Design review · in 30 min`, then `12 min left` once it starts.
+- **A countdown in the menu bar.** `Design review · in 30m`, then `12m left` once it starts.
 - **A banner you can't miss.** One minute before a meeting, a big banner drops in at the top of your screen with the title, a live countdown and Join.
 - **One-click Join.** Google Meet, Zoom and Microsoft Teams links are found in the event's URL, location or notes.
 - **The rest of your day at a glance**, topped up from the next days when today is quiet.
@@ -60,12 +60,12 @@ open -a NextUp --args --demo-banner
 
 | Situation | Label |
 |---|---|
-| A meeting is coming up | `Design review · in 30 min` |
-| A meeting is running | `Sprint planning · 12 min left` |
+| A meeting is coming up | `Design review · in 30m` |
+| A meeting is running | `Sprint planning · 12m left` |
 | Less than a minute to go | `Design review · now` |
 | Nothing left today, or no calendar access | the calendar icon alone |
 
-A meeting starting within 10 minutes takes over the label from one still in progress, so you never miss the next one. Titles longer than 22 characters are shortened.
+A meeting starting within 10 minutes takes over the label from one still in progress, so you never miss the next one. Titles longer than 14 characters are shortened, so the label stays narrow enough to leave room for your other menu bar items beside the notch. Untick **Meeting title in menu bar** in the popover to show only the countdown.
 
 ### The popover
 
@@ -120,7 +120,7 @@ VoiceOver announces the banner when it appears, and each banner row reads as one
 tccutil reset Calendar dev.alexissantos.nextup
 ```
 
-**The label is missing from the menu bar.** NextUp is still running; macOS hides menu bar items that don't fit beside the notch, and the label is wide. Remove or hide another menu bar icon to make room.
+**The label, or another app's icon, is missing from the menu bar.** macOS hides menu bar items that don't fit beside the notch, without telling you. Untick **Meeting title in menu bar** in the popover so NextUp shows only the countdown, or hide another menu bar icon to make room.
 
 **A call link isn't detected.** Only Meet, Zoom and Teams links are recognised for now. The link must be in the event's URL, location or notes.
 

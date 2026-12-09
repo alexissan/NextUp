@@ -40,6 +40,8 @@ public struct DayGroup: Equatable, Sendable {
 
 public enum MeetingSelection {
     public static let minimumCount = 4
+    public static let menuBarTitleStorageKey = "menuBarShowsTitle"
+    public static let menuBarTitleLimit = 14
 
     public static func visibleMeetings(_ meetings: [Meeting], now: Date, calendar: Calendar = .current, minimum: Int = minimumCount) -> [Meeting] {
         let sorted = meetings.filter { $0.end > now }.sorted { ($0.start, $0.id) < ($1.start, $1.id) }
@@ -58,11 +60,27 @@ public enum MeetingSelection {
         return current ?? upcoming
     }
 
-    public static func menuBarLabel(_ meetings: [Meeting], now: Date, calendar: Calendar = .current) -> String {
+    public static func menuBarLabel(_ meetings: [Meeting], now: Date, calendar: Calendar = .current, showsTitle: Bool = true) -> String {
         guard let tomorrow = nextDayStart(after: now, calendar: calendar) else { return "" }
         let todays = meetings.filter { $0.start < tomorrow }
         guard let meeting = focusMeeting(todays, now: now) else { return "" }
-        return "\(truncate(meeting.title)) · \(countdown(for: meeting, now: now))"
+        let time = shortCountdown(for: meeting, now: now)
+        guard showsTitle else { return time }
+        return "\(truncate(meeting.title, limit: menuBarTitleLimit)) · \(time)"
+    }
+
+    public static func shortCountdown(for meeting: Meeting, now: Date) -> String {
+        if meeting.isInProgress(at: now) {
+            let minutes = max(1, Int((meeting.end.timeIntervalSince(now) / 60).rounded(.up)))
+            return "\(shortDuration(minutes: minutes)) left"
+        }
+        let minutes = Int(meeting.start.timeIntervalSince(now) / 60)
+        if minutes < 1 { return "now" }
+        return "in \(shortDuration(minutes: minutes))"
+    }
+
+    public static func shortDuration(minutes: Int) -> String {
+        minutes < 60 ? "\(minutes)m" : duration(minutes: minutes)
     }
 
     public static func countdown(for meeting: Meeting, now: Date) -> String {

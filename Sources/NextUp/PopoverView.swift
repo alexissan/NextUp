@@ -30,12 +30,14 @@ struct PopoverView: View {
     @AppStorage private var theme: Theme
     @Environment(\.colorScheme) private var systemScheme
     @AppStorage private var bannerEnabled: Bool
+    @AppStorage private var menuBarShowsTitle: Bool
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     init(store: CalendarStore, defaults: UserDefaults = .standard) {
         self.store = store
         _theme = AppStorage(wrappedValue: .classic, Theme.storageKey, store: defaults)
         _bannerEnabled = AppStorage(wrappedValue: true, BannerSchedule.storageKey, store: defaults)
+        _menuBarShowsTitle = AppStorage(wrappedValue: true, MeetingSelection.menuBarTitleStorageKey, store: defaults)
     }
 
     private var palette: Palette { Palette(theme: theme) }
@@ -132,6 +134,7 @@ struct PopoverView: View {
                 ))
                 Toggle("Banner before meetings", isOn: $bannerEnabled)
             }
+            Toggle("Meeting title in menu bar", isOn: $menuBarShowsTitle)
             .toggleStyle(.checkbox)
             .font(.caption)
             HStack(spacing: 10) {

@@ -63,14 +63,26 @@ final class MeetingSelectionTests: XCTestCase {
     func testLabelInProgress() {
         let now = date(25, 10, 18)
         let ms = [meeting("a", 25, 10, 0, mins: 30)]
-        XCTAssertEqual(MeetingSelection.menuBarLabel(ms, now: now, calendar: cal), "Meeting a · 12 min left")
+        XCTAssertEqual(MeetingSelection.menuBarLabel(ms, now: now, calendar: cal), "Meeting a · 12m left")
     }
 
     func testLabelUpcomingFormats() {
         let now = date(25, 9)
-        XCTAssertEqual(MeetingSelection.menuBarLabel([meeting("a", 25, 9, 30)], now: now, calendar: cal), "Meeting a · in 30 min")
+        XCTAssertEqual(MeetingSelection.menuBarLabel([meeting("a", 25, 9, 30)], now: now, calendar: cal), "Meeting a · in 30m")
         XCTAssertEqual(MeetingSelection.menuBarLabel([meeting("a", 25, 10, 20)], now: now, calendar: cal), "Meeting a · in 1h 20m")
         XCTAssertEqual(MeetingSelection.menuBarLabel([meeting("a", 25, 9, 0)], now: now.addingTimeInterval(-30), calendar: cal), "Meeting a · now")
+    }
+
+    func testLabelWithoutTitleShowsOnlyTheTime() {
+        let now = date(25, 9)
+        XCTAssertEqual(MeetingSelection.menuBarLabel([meeting("a", 25, 9, 30)], now: now, calendar: cal, showsTitle: false), "in 30m")
+        XCTAssertEqual(MeetingSelection.menuBarLabel([meeting("a", 25, 8, 50, mins: 30)], now: now, calendar: cal, showsTitle: false), "20m left")
+    }
+
+    func testLabelShortensLongTitles() {
+        let now = date(25, 9)
+        let long = Meeting(id: "x", title: "Payments Paragon standup", start: date(25, 9, 27), end: date(25, 9, 45))
+        XCTAssertEqual(MeetingSelection.menuBarLabel([long], now: now, calendar: cal), "Payments Para… · in 27m")
     }
 
     func testLabelEmptyWhenNothingLeftToday() {
@@ -82,13 +94,13 @@ final class MeetingSelectionTests: XCTestCase {
     func testUpcomingWithinTenMinutesBeatsInProgress() {
         let now = date(25, 10, 20)
         let ms = [meeting("live", 25, 10, 0, mins: 60), meeting("soon", 25, 10, 25)]
-        XCTAssertEqual(MeetingSelection.menuBarLabel(ms, now: now, calendar: cal), "Meeting soon · in 5 min")
+        XCTAssertEqual(MeetingSelection.menuBarLabel(ms, now: now, calendar: cal), "Meeting soon · in 5m")
     }
 
     func testInProgressWinsWhenUpcomingIsFar() {
         let now = date(25, 10, 20)
         let ms = [meeting("live", 25, 10, 0, mins: 60), meeting("later", 25, 10, 45)]
-        XCTAssertEqual(MeetingSelection.menuBarLabel(ms, now: now, calendar: cal), "Meeting live · 40 min left")
+        XCTAssertEqual(MeetingSelection.menuBarLabel(ms, now: now, calendar: cal), "Meeting live · 40m left")
     }
 
     func testTruncation() {
